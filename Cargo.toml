@@ -33,5 +33,5 @@ signed-json = { git = "https://github.com/erikjohnston/rust-signed-json.git" }
 tokio = { version = "1.27.0", features = ["macros"] }
 tokio-rustls = "0.26.1"
 tower-service = "0.3.3"
-hickory-resolver = "0.24.2"
+hickory-resolver = "0.26.1"
 url = "2.5.4"
