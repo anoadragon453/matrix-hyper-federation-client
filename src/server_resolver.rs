@@ -51,13 +51,13 @@ pub struct Endpoint {
 /// A resolver for Matrix server names.
 #[derive(Debug, Clone)]
 pub struct MatrixResolver {
-    resolver: hickory_resolver::TokioAsyncResolver,
+    resolver: hickory_resolver::TokioResolver,
 }
 
 impl MatrixResolver {
     /// Create a new [`MatrixResolver`]
     pub fn new() -> Result<MatrixResolver, Error> {
-        let resolver = hickory_resolver::TokioAsyncResolver::tokio_from_system_conf()?;
+        let resolver = hickory_resolver::TokioResolver::builder_tokio()?.build()?;
 
         Ok(MatrixResolver { resolver })
     }
