@@ -183,7 +183,7 @@ impl MatrixResolver {
 
         debug!(
             "SRV returned {} results. First: host={} port={}",
-            count, &results[0].host, &results[0].port
+            count, results[0].host, results[0].port
         );
 
         Ok(results)
@@ -269,7 +269,7 @@ where
             get_well_known(http_client, req.uri().host().context("missing host")?).await;
 
         let host = if let Some(w) = &well_known {
-            debug!("Found well-known: {}", &w.server);
+            debug!("Found well-known: {}", w.server);
 
             let a = http::uri::Authority::from_str(&w.server)?;
             // When building the new URL, use whatever scheme that was used in the
@@ -400,11 +400,7 @@ impl Service<Uri> for MatrixConnector {
 
                 match https.call(new_dst).await {
                     Ok(r) => {
-                        trace!(
-                            "Connected to host={} port={}",
-                            &endpoint.host,
-                            &endpoint.port
-                        );
+                        trace!("Connected to host={} port={}", endpoint.host, endpoint.port);
                         return Ok(r);
                     }
                     // Errors here are not unexpected, and we just move on
