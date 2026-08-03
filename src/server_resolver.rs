@@ -11,6 +11,7 @@ use std::task::{self, Poll};
 use anyhow::{format_err, Context, Error};
 use bytes::Bytes;
 use futures::FutureExt;
+use hickory_resolver::proto::rr::rdata::SRV;
 use http::header::{HOST, LOCATION};
 use http::{Request, Uri};
 use http_body_util::{BodyExt, Full};
@@ -157,9 +158,13 @@ impl MatrixResolver {
         let mut priority_map: BTreeMap<u16, Vec<_>> = BTreeMap::new();
 
         let mut count = 0;
-        for record in records {
+        for record in records
+            .answers()
+            .iter()
+            .filter_map(|record| record.try_borrow::<SRV>())
+        {
             count += 1;
-            let priority = record.priority();
+            let priority = record.data().priority;
             priority_map.entry(priority).or_default().push(record);
         }
 
@@ -168,8 +173,8 @@ impl MatrixResolver {
         for (_priority, records) in priority_map {
             // TODO: Correctly shuffle records
             results.extend(records.into_iter().map(|record| Endpoint {
-                host: record.target().to_utf8(),
-                port: record.port(),
+                host: record.data().target.to_utf8(),
+                port: record.data().port,
 
                 host_header: host.to_string(),
                 tls_name: host.to_string(),
